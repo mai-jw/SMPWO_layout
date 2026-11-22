@@ -77,3 +77,19 @@ export const LANG_FILTER_OPTIONS = [
 ];
 
 export const EXPLICIT_LANG_KEYS = ["ja", "en", "zh_hans", "zh_hant", "ko", "vi", "tl", "th", "id", "es", "sign_ja"];
+
+/**
+ * Generates an array of selectable years (e.g. 2024 through 2035+)
+ */
+export const getAvailableYears = (baseYear = new Date().getFullYear()): number[] => {
+  const start = Math.min(2024, baseYear - 2);
+  const end = Math.max(2035, baseYear + 8);
+  const years: number[] = [];
+  for (let y = start; y <= end; y++) {
+    years.push(y);
+  }
+  return years;
+};
+
+export const AVAILABLE_YEARS = getAvailableYears();
+

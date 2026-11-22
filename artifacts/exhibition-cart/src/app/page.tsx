@@ -19,7 +19,7 @@ import { useUI } from "@/context/ui-context";
 import { 
   CART_IMAGE_URL, SHELF_COORDINATES, POSTER_PLACEMENT,
   GALLERY_FILTER_LABELS, GALLERY_FILTER_ICONS, 
-  LAYOUT_TO_CATEGORIES, LANG_FILTER_OPTIONS, EXPLICIT_LANG_KEYS 
+  LAYOUT_TO_CATEGORIES, LANG_FILTER_OPTIONS, EXPLICIT_LANG_KEYS, AVAILABLE_YEARS 
 } from "@/lib/config";
 import { MobileWizard } from "@/components/MobileWizard";
 import { LeftGallery, type GalleryFilterType } from "@/components/LeftGallery";
@@ -723,6 +723,7 @@ export default function CartEditor() {
 
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [showNewPanel, setShowNewPanel] = useState(false);
+  const [newYear, setNewYear] = useState(() => new Date().getFullYear());
   const [newMonth, setNewMonth] = useState(() => new Date().getMonth() + 1);
   const [newHalf, setNewHalf] = useState<"前半" | "後半">(() => new Date().getDate() <= 15 ? "前半" : "後半");
   const [newLocations, setNewLocations] = useState<string[]>(["すべて"]);
@@ -1112,9 +1113,8 @@ export default function CartEditor() {
   };
 
   const handleCreateNew = async () => {
-    const y = new Date().getFullYear();
     const locStr = newLocations.length === 0 || newLocations.includes("すべて") ? "" : `::${newLocations.join(",")}`;
-    const targetPeriod = `${y}-${String(newMonth).padStart(2, "0")}-${newHalf}${locStr}`;
+    const targetPeriod = `${newYear}-${String(newMonth).padStart(2, "0")}-${newHalf}${locStr}`;
     
     // Safety check
     if (layouts.some(l => l.period === targetPeriod)) {
@@ -2413,6 +2413,8 @@ export default function CartEditor() {
           step={wizardStep}
           setStep={setWizardStep}
           onLangOverride={handleLangOverride}
+          newYear={newYear}
+          setNewYear={setNewYear}
           newMonth={newMonth}
           setNewMonth={setNewMonth}
           newHalf={newHalf}
@@ -2506,6 +2508,12 @@ export default function CartEditor() {
                   className="absolute top-full left-0 mt-1 bg-card border border-border rounded-xl shadow-xl p-4 z-30 min-w-[240px] flex flex-col gap-3">
                   <p className="text-xs font-bold text-muted-foreground">期間</p>
                   <div className="flex items-center gap-2">
+                    <select value={newYear} onChange={(e) => setNewYear(Number(e.target.value))}
+                      className="flex-1 text-sm border border-border rounded-lg px-2 py-1.5 bg-background text-foreground font-medium outline-none">
+                      {AVAILABLE_YEARS.map(y => (
+                        <option key={y} value={y}>{y}年</option>
+                      ))}
+                    </select>
                     <select value={newMonth} onChange={(e) => setNewMonth(Number(e.target.value))}
                       className="flex-1 text-sm border border-border rounded-lg px-2 py-1.5 bg-background text-foreground font-medium outline-none">
                       {Array.from({length: 12}, (_, i) => i + 1).map(m => (
@@ -2576,7 +2584,7 @@ export default function CartEditor() {
 
                   {(() => {
                     const locStr = newLocations.includes("すべて") ? "" : `::${newLocations.join(",")}`;
-                    const targetPeriodFromState = `${new Date().getFullYear()}-${String(newMonth).padStart(2, "0")}-${newHalf}${locStr}`;
+                    const targetPeriodFromState = `${newYear}-${String(newMonth).padStart(2, "0")}-${newHalf}${locStr}`;
                     const isTargetExists = layouts.some(l => l.period === targetPeriodFromState);
 
                     return (
@@ -3528,6 +3536,12 @@ export default function CartEditor() {
                   <div className="space-y-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
                     <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">新規レイアウト作成</p>
                     <div className="flex items-center gap-3">
+                      <select value={newYear} onChange={(e) => setNewYear(Number(e.target.value))}
+                        className="flex-1 text-sm border-2 border-slate-100 rounded-xl px-3 py-3 bg-slate-50 text-slate-800 font-bold outline-none focus:border-primary/30 transition-all">
+                        {AVAILABLE_YEARS.map(y => (
+                          <option key={y} value={y}>{y}年</option>
+                        ))}
+                      </select>
                       <select value={newMonth} onChange={(e) => setNewMonth(Number(e.target.value))}
                         className="flex-1 text-sm border-2 border-slate-100 rounded-xl px-3 py-3 bg-slate-50 text-slate-800 font-bold outline-none focus:border-primary/30 transition-all">
                         {Array.from({length: 12}, (_, i) => i + 1).map(m => (
@@ -3577,7 +3591,7 @@ export default function CartEditor() {
                     <div className="pt-2">
                       {(() => {
                         const locStr = newLocations.includes("すべて") ? "" : `::${newLocations.join(",")}`;
-                        const targetPeriodFromState = `${new Date().getFullYear()}-${String(newMonth).padStart(2, "0")}-${newHalf}${locStr}`;
+                        const targetPeriodFromState = `${newYear}-${String(newMonth).padStart(2, "0")}-${newHalf}${locStr}`;
                         const isTargetExists = layouts.some(l => l.period === targetPeriodFromState);
 
                         return (
@@ -3705,7 +3719,17 @@ export default function CartEditor() {
                       </div>
 
                       <div className="space-y-6 flex-1 min-h-0 overflow-y-auto pr-2">
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-3 gap-4">
+                          <div className="space-y-2">
+                            <label className="text-[10px] font-black uppercase text-slate-400 px-1">対象年</label>
+                            <select 
+                              value={newYear} 
+                              onChange={(e) => setNewYear(Number(e.target.value))}
+                              className="w-full p-4 bg-slate-50 border-2 border-slate-100 rounded-2xl font-bold text-slate-700 outline-none focus:border-sky-200 focus:bg-white transition-all"
+                            >
+                              {AVAILABLE_YEARS.map(y => <option key={y} value={y}>{y}年</option>)}
+                            </select>
+                          </div>
                           <div className="space-y-2">
                             <label className="text-[10px] font-black uppercase text-slate-400 px-1">対象月</label>
                             <select 

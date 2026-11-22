@@ -48,7 +48,8 @@ import {
   CART_IMAGE_URL,
   POSTER_PLACEMENT,
   GALLERY_FILTER_LABELS,
-  LANG_FILTER_OPTIONS
+  LANG_FILTER_OPTIONS,
+  AVAILABLE_YEARS
 } from "@/lib/config";
 
 
@@ -82,6 +83,8 @@ interface MobileWizardProps {
   exporting: "png" | "pdf" | "xlsx" | null;
   step: "menu" | "new" | "edit" | "preview" | "select-edit" | "select-delete" | "cart-preview" | "library";
   setStep: (s: "menu" | "new" | "edit" | "preview" | "select-edit" | "select-delete" | "cart-preview" | "library") => void;
+  newYear: number;
+  setNewYear: (y: number) => void;
   newMonth: number;
   setNewMonth: (m: number) => void;
   newHalf: "前半" | "後半";
@@ -116,7 +119,7 @@ export function MobileWizard({
   period, cartA, setCartA, cartB, setCartB, items, itemMap, layouts,
   handleSave, handleExportPng, handleExportPdf, handleExportXlsx, handleDelete,
   onOpenUpload, saveStatus, exporting, step, setStep,
-  newMonth, setNewMonth, newHalf, setNewHalf, newLocations, setNewLocations, locationsConfig, handleCreateNew, formatPeriodDisplay,
+  newYear, setNewYear, newMonth, setNewMonth, newHalf, setNewHalf, newLocations, setNewLocations, locationsConfig, handleCreateNew, formatPeriodDisplay,
   executeDeleteLayoutForPeriod, loadLayoutForEdit,
   exportTarget, setExportTarget,
   notes, setNotes,
@@ -551,6 +554,13 @@ export function MobileWizard({
               <section className="space-y-6">
                 <SectionLabel label="1. 期間を選ぶ" />
                 <div className="flex gap-4">
+                  <div className="flex-1 relative">
+                    <select value={newYear} onChange={e => setNewYear(Number(e.target.value))}
+                      className="w-full h-16 bg-white rounded-[1.5rem] px-4 font-black text-lg outline-none shadow-sm appearance-none" style={{ color: COLORS.deepPurple }}>
+                      {AVAILABLE_YEARS.map(y => <option key={y} value={y}>{y}年</option>)}
+                    </select>
+                    <ChevronDown className="absolute right-4 top-6 w-4 h-4 opacity-20 pointer-events-none" />
+                  </div>
                   <div className="flex-1 relative">
                     <select value={newMonth} onChange={e => setNewMonth(Number(e.target.value))}
                       className="w-full h-16 bg-white rounded-[1.5rem] px-6 font-black text-lg outline-none shadow-sm appearance-none" style={{ color: COLORS.deepPurple }}>
