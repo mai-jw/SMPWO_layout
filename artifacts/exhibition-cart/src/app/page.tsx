@@ -23,6 +23,7 @@ import {
 } from "@/lib/config";
 import { MobileWizard } from "@/components/MobileWizard";
 import { LeftGallery, type GalleryFilterType } from "@/components/LeftGallery";
+import { CartSlotImage, applyObjectContainDimensionsForExport } from "@/components/CartSlotImage";
 export type { GalleryFilterType };
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import {
@@ -212,11 +213,12 @@ function ItemSlot({ item, isActive, isSelecting, onClick, onClear, poster, layou
     >
       {item ? (
         <div className="w-full h-full flex flex-col justify-end overflow-hidden">
-          <img 
-            src={item.url} 
-            alt={item.name} 
+          <CartSlotImage
+            src={item.url}
+            alt={item.name}
             crossOrigin="anonymous"
-            className="w-full h-full object-contain object-bottom drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)] transition-transform group-hover:scale-[1.02]" 
+            layoutKey={poster ? "poster" : layoutType}
+            className="drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)] transition-transform group-hover:scale-[1.02]"
           />
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors" />
           <button
@@ -1336,6 +1338,7 @@ export default function CartEditor() {
               }
               cloned.style.setProperty(prop, val, "important");
             }
+            applyObjectContainDimensionsForExport(orig, cloned, style);
             for (let i = 0; i < orig.children.length; i++) {
               if (orig.children[i] && cloned.children[i]) {
                 syncStyles(orig.children[i] as HTMLElement, cloned.children[i] as HTMLElement);
@@ -1894,6 +1897,7 @@ export default function CartEditor() {
               }
               cloned.style.setProperty(prop, val, "important");
             }
+            applyObjectContainDimensionsForExport(orig, cloned, style);
             for (let i = 0; i < orig.children.length; i++) {
               if (orig.children[i] && cloned.children[i]) {
                 syncStyles(orig.children[i] as HTMLElement, cloned.children[i] as HTMLElement);
@@ -2174,6 +2178,7 @@ export default function CartEditor() {
               }
               cloned.style.setProperty(prop, val, "important");
             }
+            applyObjectContainDimensionsForExport(orig, cloned, style);
             for (let i = 0; i < orig.children.length; i++) { if (orig.children[i] && cloned.children[i]) syncStyles(orig.children[i] as HTMLElement, cloned.children[i] as HTMLElement); }
             if (cloned.classList.contains("tag-label-span")) {
               cloned.style.setProperty("position", "relative", "important");

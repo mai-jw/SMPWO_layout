@@ -29,6 +29,7 @@ import {
   Library
 } from "lucide-react";
 import { LeftGallery } from "@/components/LeftGallery";
+import { CartSlotImage } from "@/components/CartSlotImage";
 import { 
   CartId, 
   ActiveTarget,
@@ -397,7 +398,13 @@ export function MobileWizard({
                                 const item = itemId ? itemMap[itemId] : null;
                                 return (
                                   <div key={i} className="flex-1 flex flex-col justify-end h-full w-full overflow-hidden">
-                                    {item && <img src={item.url} className="w-full h-full object-contain object-bottom drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]" />}
+                                    {item && (
+                                      <CartSlotImage
+                                        src={item.url}
+                                        layoutKey={shelf.layout_type}
+                                        className="drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]"
+                                      />
+                                    )}
                                   </div>
                                 );
                               })}
