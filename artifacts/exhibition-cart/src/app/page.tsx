@@ -1657,7 +1657,7 @@ export default function CartEditor() {
                 el.style.setProperty("overflow", "visible", "important");
                 el.style.setProperty("text-overflow", "clip", "important");
               } else {
-                el.style.setProperty("max-width", "210px", "important");
+                el.style.setProperty("max-width", "100%", "important");
                 el.style.setProperty("overflow", "hidden", "important");
                 el.style.setProperty("text-overflow", "ellipsis", "important");
               }
@@ -1667,6 +1667,14 @@ export default function CartEditor() {
               el.style.setProperty("margin-bottom", "0px", "important");
               el.style.setProperty("padding-top", "0px", "important");
               el.style.setProperty("padding-bottom", "6px", "important");
+
+              if (!isPoster) {
+                let fontSize = 21;
+                while (el.clientWidth > 0 && el.scrollWidth > el.clientWidth - 2 && fontSize > 12) {
+                  fontSize -= 0.5;
+                  el.style.setProperty("font-size", `${fontSize}px`, "important");
+                }
+              }
             });
 
             // Language label (span / select) - ONLY style .export-lang-label so title character spans are not corrupted
