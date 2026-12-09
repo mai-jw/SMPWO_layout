@@ -1675,7 +1675,7 @@ export default function CartEditor() {
 
             // Language label (span / select) - ONLY style .export-lang-label so title character spans are not corrupted
             finalSummaryDiv.querySelectorAll(".export-lang-label").forEach((el: any) => {
-              el.classList.remove("text-[10px]", "text-[11px]", "text-xs", "text-sm", "text-md");
+              el.classList.remove("text-[9px]", "text-[10px]", "text-[11px]", "text-xs", "text-sm", "text-md");
               el.style.setProperty("font-size", "17px", "important");
               el.style.setProperty("line-height", "22px", "important");
               el.style.setProperty("display", "inline-block", "important");
@@ -2972,25 +2972,14 @@ export default function CartEditor() {
                                 <div className="text-center mt-0.5 w-full">
                                   {posterItem && (
                                     <>
-                                      <div className="relative group/lang inline-block text-center">
-                                        <select
-                                          value={layout.posterLang || ""}
-                                          onChange={(e) => handleLangOverride(id, "poster", undefined, undefined, e.target.value || undefined)}
-                                          disabled={isLayoutLocked}
-                                          className={`appearance-none bg-transparent text-red-600 font-bold border-none p-0 m-0 outline-none cursor-pointer hover:bg-red-50 rounded px-1 -mx-1 transition-colors ${isLayoutLocked ? "cursor-not-allowed" : ""}`}
-                                          title="表示言語を変更"
-                                        >
-                                          <option value="">
-                                            {getLibraryLangLabel(
-                                              layout.posterLang
-                                                ? (LANG_FILTER_OPTIONS.find((o) => o.key === layout.posterLang)?.label || layout.posterLang)
-                                                : (LANG_FILTER_OPTIONS.find((o) => o.key === posterItem.language)?.label || posterItem.language)
-                                            )}
-                                          </option>
-                                          {LANG_FILTER_OPTIONS.filter((o) => o.key !== "all" && o.key !== "foreign").map((opt) => (
-                                            <option key={opt.key} value={opt.key}>{opt.label}</option>
-                                          ))}
-                                        </select>
+                                      <div className="relative inline-block text-center">
+                                        <span className="export-lang-label text-red-600 font-bold">
+                                          {getLibraryLangLabel(
+                                            layout.posterLang
+                                              ? (LANG_FILTER_OPTIONS.find((o) => o.key === layout.posterLang)?.label || layout.posterLang)
+                                              : (LANG_FILTER_OPTIONS.find((o) => o.key === posterItem.language)?.label || posterItem.language)
+                                          )}
+                                        </span>
                                       </div>
 
                                     </>
@@ -3045,19 +3034,10 @@ export default function CartEditor() {
                                             return (
                                               <div key={slotIndex} className="flex flex-col min-w-0 flex-1">
                                                 <div className="font-bold text-foreground leading-normal text-[10px] truncate pb-0.5" title={displayName}>{formattedName}</div>
-                                                <div className="relative group/lang inline-block">
-                                                  <select
-                                                    value={shelf.item_langs?.[slotIndex] || ""}
-                                                    onChange={(e) => handleLangOverride(id, "shelf", sIdx, slotIndex, e.target.value || undefined)}
-                                                    disabled={isLayoutLocked}
-                                                    className={`appearance-none bg-transparent text-red-600 font-bold text-[9px] border-none p-0 m-0 outline-none cursor-pointer hover:bg-red-50 rounded px-0.5 -mx-0.5 transition-colors leading-normal ${isLayoutLocked ? "cursor-not-allowed" : ""}`}
-                                                    title="表示言語を変更"
-                                                  >
-                                                    <option value="">{getDisplayLangLabel(shelf.item_langs?.[slotIndex] ? (LANG_FILTER_OPTIONS.find(o => o.key === shelf.item_langs?.[slotIndex])?.label || shelf.item_langs?.[slotIndex]) : (LANG_FILTER_OPTIONS.find(o => o.key === item.language)?.label || item.language))}</option>
-                                                    {LANG_FILTER_OPTIONS.filter(o => o.key !== "all").map(opt => (
-                                                      <option key={opt.key} value={opt.key}>{getDisplayLangLabel(opt.label)}</option>
-                                                    ))}
-                                                  </select>
+                                                <div className="relative inline-block">
+                                                  <span className="export-lang-label text-red-600 font-bold text-[9px] leading-normal">
+                                                    {getDisplayLangLabel(shelf.item_langs?.[slotIndex] ? (LANG_FILTER_OPTIONS.find(o => o.key === shelf.item_langs?.[slotIndex])?.label || shelf.item_langs?.[slotIndex]) : (LANG_FILTER_OPTIONS.find(o => o.key === item.language)?.label || item.language))}
+                                                  </span>
                                                 </div>
                                               </div>
                                             );
