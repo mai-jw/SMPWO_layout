@@ -77,6 +77,42 @@ const formatPublicationTitle = (name?: string | null): string => {
   return name.trim();
 };
 
+/**
+ * Wraps each character in its own inline <span> to prevent html2canvas from
+ * inserting unintended Japanese word-segmentation gaps.
+ */
+const wrapTextCharsForExport = (
+  el: HTMLElement,
+  rawText: string,
+  preserveNewlines = false
+) => {
+  const cleaned = rawText.replace(/[\u00A0\uFEFF]/g, " ").trim();
+  el.innerHTML = "";
+  for (const ch of cleaned) {
+    if (preserveNewlines && ch === "\n") {
+      el.appendChild(el.ownerDocument.createElement("br"));
+      continue;
+    }
+    const s = el.ownerDocument.createElement("span");
+    s.style.setProperty("display", "inline", "important");
+    s.style.setProperty("word-spacing", "0px", "important");
+    s.style.setProperty("letter-spacing", "0px", "important");
+    s.style.setProperty("margin", "0px", "important");
+    s.style.setProperty("padding", "0px", "important");
+    if (ch === " ") {
+      s.innerHTML = "&nbsp;";
+    } else {
+      s.textContent = ch;
+    }
+    el.appendChild(s);
+  }
+  el.style.setProperty("letter-spacing", "0px", "important");
+  el.style.setProperty("word-spacing", "0px", "important");
+  el.style.setProperty("font-kerning", "none", "important");
+  el.style.setProperty("text-rendering", "optimizeSpeed", "important");
+  el.style.setProperty("font-variant-ligatures", "none", "important");
+};
+
 /* ═══════════════════════════════════════════════════════
      TagDisplay — Display-only tag bar on cart (no menus)
    ═══════════════════════════════════════════════════════ */
@@ -1471,6 +1507,14 @@ export default function CartEditor() {
             }
           }
 
+          // Common Styling for Top Notice (PNG Export: prevent Japanese word-segmentation gaps)
+          const finalTopNoticeWrap = (clonedContainer.querySelector("#export-top-notice") ??
+            clonedContainer.querySelector(".z-20")) as HTMLElement | null;
+          const finalNoticeText = finalTopNoticeWrap?.querySelector(".text-lg") as HTMLElement | null;
+          if (finalNoticeText && finalNoticeText.textContent) {
+            wrapTextCharsForExport(finalNoticeText, finalNoticeText.textContent, true);
+          }
+
           // Common Styling for Cart Layout Detail Tables (PNG Export only)
           const finalSummaryDiv = (clonedContainer.querySelector("#export-summary-table") ??
             clonedContainer.querySelector(".mt-6")) as HTMLElement | null;
@@ -1611,31 +1655,7 @@ export default function CartEditor() {
                 // Poster keeps registered full name (never uses short_name).
                 // Shelf uses formatPublicationTitle on originalName (which already reflects short_name if set).
                 let titleText = isPoster ? originalName.trim() : formatPublicationTitle(originalName);
-                // Only replace invisible control characters / NBSP with standard space; preserve user spaces!
-                titleText = titleText.replace(/[\u00A0\uFEFF]/g, " ").trim();
-
-                // Wrap each character (and user-configured spaces) in its own <span>.
-                // This preserves user-entered spaces exactly while preventing html2canvas from
-                // inserting unintended word-segmentation gaps between Japanese characters.
-                el.innerHTML = "";
-                for (const ch of titleText) {
-                  const s = el.ownerDocument.createElement("span");
-                  if (ch === " ") {
-                    s.innerHTML = "&nbsp;";
-                    s.style.setProperty("display", "inline", "important");
-                  } else if (ch === "　") {
-                    s.textContent = "　";
-                    s.style.setProperty("display", "inline", "important");
-                  } else {
-                    s.textContent = ch;
-                    s.style.setProperty("display", "inline", "important");
-                    s.style.setProperty("word-spacing", "0px", "important");
-                    s.style.setProperty("letter-spacing", "0px", "important");
-                    s.style.setProperty("margin", "0px", "important");
-                    s.style.setProperty("padding", "0px", "important");
-                  }
-                  el.appendChild(s);
-                }
+                wrapTextCharsForExport(el, titleText, false);
               }
 
               el.style.setProperty("font-size", "21px", "important");
@@ -1676,6 +1696,9 @@ export default function CartEditor() {
             // Language label (span / select) - ONLY style .export-lang-label so title character spans are not corrupted
             finalSummaryDiv.querySelectorAll(".export-lang-label").forEach((el: any) => {
               el.classList.remove("text-[9px]", "text-[10px]", "text-[11px]", "text-xs", "text-sm", "text-md");
+              if (el.textContent) {
+                wrapTextCharsForExport(el, el.textContent, false);
+              }
               el.style.setProperty("font-size", "17px", "important");
               el.style.setProperty("line-height", "22px", "important");
               el.style.setProperty("display", "inline-block", "important");
@@ -1731,7 +1754,6 @@ export default function CartEditor() {
                   // Append single clean language div directly under posterTd (same centering mechanism as title)
                   if (langText && langText !== "—") {
                     const langDiv = posterTd.ownerDocument.createElement("div");
-                    langDiv.textContent = langText;
                     langDiv.style.cssText = [
                       "display: block !important;",
                       "width: 100% !important;",
@@ -1748,6 +1770,7 @@ export default function CartEditor() {
                       "word-spacing: 0px !important;",
                       "font-feature-settings: 'palt' 0 !important;",
                     ].join(" ");
+                    wrapTextCharsForExport(langDiv, langText, false);
                     posterTd.appendChild(langDiv);
                   }
                 }
